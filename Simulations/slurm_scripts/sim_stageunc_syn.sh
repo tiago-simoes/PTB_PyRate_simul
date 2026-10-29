@@ -5,8 +5,8 @@
 #SBATCH --time=3-00:00:00                 # 100M generations
 #SBATCH --mail-type=end,fail
 #SBATCH --mail-user=sw8569@princeton.edu
-#SBATCH --output=/workdir/Simulations/logs/sim_stageunc_syn_%A_%a.out
-#SBATCH --error=/workdir/Simulations/logs/sim_stageunc_syn_%A_%a.err
+#SBATCH --output=/workdir/PTB_PyRate_simul/Simulations/logs/sim_stageunc_syn_%A_%a.out
+#SBATCH --error=/workdir/PTB_PyRate_simul/Simulations/logs/sim_stageunc_syn_%A_%a.err
 #SBATCH --no-requeue
 
 # ---------------------------------------------------------------------------
@@ -21,7 +21,7 @@
 # ---------------------------------------------------------------------------
 
 # >>> EDIT THESE TWO PATHS FOR YOUR CLUSTER <<<
-SIMDIR=/workdir/Simulations   # this folder, copied to the cluster
+SIMDIR=/workdir/PTB_PyRate_simul/Simulations   # this repo, copied to the cluster
 PYRATE=/workdir/PyRate/PyRate.py                  # PyRate (same version as empirical runs)
 
 NGEN=100000000
