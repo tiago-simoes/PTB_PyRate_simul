@@ -5,8 +5,8 @@
 #SBATCH --time=3-00:00:00                 # 100M generations
 #SBATCH --mail-type=end,fail
 #SBATCH --mail-user=sw8569@princeton.edu
-#SBATCH --output=/workdir/Simulations/logs/sim_exact_syn_%A_%a.out
-#SBATCH --error=/workdir/Simulations/logs/sim_exact_syn_%A_%a.err
+#SBATCH --output=/workdir/PTB_PyRate_simul/Simulations/logs/sim_exact_syn_%A_%a.out
+#SBATCH --error=/workdir/PTB_PyRate_simul/Simulations/logs/sim_exact_syn_%A_%a.err
 #SBATCH --no-requeue
 
 # ---------------------------------------------------------------------------
@@ -18,7 +18,7 @@
 # ---------------------------------------------------------------------------
 
 # >>> EDIT THESE TWO PATHS FOR YOUR CLUSTER <<<
-SIMDIR=/workdir/Simulations
+SIMDIR=/workdir/PTB_PyRate_simul/Simulations
 PYRATE=/workdir/PyRate/PyRate.py
 
 NGEN=100000000
