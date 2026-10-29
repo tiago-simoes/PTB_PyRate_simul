@@ -3,7 +3,7 @@
 #SBATCH --array=1-10                      # 10 simulated data sets, true (exact) occurrence ages
 #SBATCH --mem-per-cpu=180MB
 #SBATCH --time=3-00:00:00                 # 100M generations
-#SBATCH --mail-type=end,fail
+#SBATCH --mail-type=end
 #SBATCH --mail-user=sw8569@princeton.edu
 #SBATCH --output=/workdir/PTB_PyRate_simul/Simulations/logs/sim_exact_syn_%A_%a.out
 #SBATCH --error=/workdir/PTB_PyRate_simul/Simulations/logs/sim_exact_syn_%A_%a.err
