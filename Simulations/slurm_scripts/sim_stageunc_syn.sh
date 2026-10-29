@@ -1,12 +1,12 @@
 #!/bin/bash
 #SBATCH --job-name=sim_stageunc_syn       # Job name
 #SBATCH --array=1-100                     # 10 simulated data sets x 10 age-randomised replicates
-#SBATCH --mem-per-cpu=500MB               # Memory per CPU core
-#SBATCH --time=4-00:00:00                 # 100M generations
+#SBATCH --mem-per-cpu=180MB               # Memory per CPU core
+#SBATCH --time=3-00:00:00                 # 100M generations
 #SBATCH --mail-type=end,fail
-#SBATCH --mail-user=simoes@princeton.edu
-#SBATCH --output=logs/sim_stageunc_syn_%A_%a.out
-#SBATCH --error=logs/sim_stageunc_syn_%A_%a.err
+#SBATCH --mail-user=sw8569@princeton.edu
+#SBATCH --output=/workdir/Simulations/logs/sim_stageunc_syn_%A_%a.out
+#SBATCH --error=/workdir/Simulations/logs/sim_stageunc_syn_%A_%a.err
 #SBATCH --no-requeue
 
 # ---------------------------------------------------------------------------
@@ -21,8 +21,8 @@
 # ---------------------------------------------------------------------------
 
 # >>> EDIT THESE TWO PATHS FOR YOUR CLUSTER <<<
-SIMDIR=/scratch/gpfs/$USER/pyrate_simulations/Simulations   # this folder, copied to the cluster
-PYRATE=/scratch/gpfs/$USER/PyRate/PyRate.py                  # PyRate (same version as empirical runs)
+SIMDIR=/workdir/Simulations   # this folder, copied to the cluster
+PYRATE=/workdir/PyRate/PyRate.py                  # PyRate (same version as empirical runs)
 
 NGEN=100000000
 SAMP=10000
@@ -35,7 +35,8 @@ SIMTAG=$(printf "sim%03d" $SIM)
 
 cd $SIMDIR
 module purge
-module load anaconda3/2024.2
+module load python/3.12.7
+source ~/pyrate_env/bin/activate
 # (on the /workdir cluster instead: module load python/3.12.7; source ~/pyrate_env/bin/activate)
 
 INPUT=input_data/$CLADE/$SIMTAG/${SIMTAG}_stageunc_PyRate.py
