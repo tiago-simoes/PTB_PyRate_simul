@@ -1,0 +1,2 @@
+clade,treatment,n_datasets,lead_median,lead_postmean,mean_P_lead_ge3,lag_median,lag_postmean,mean_P_lag_ge3,precursor_mu,peak_mu,tail_mu,ref_mu
+synapsida,stageunc,10,2.55,2.9,0.217,3.05,2.95,0.441,0.224,0.318,0.128,0.061
