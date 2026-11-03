@@ -1,4 +1,4 @@
-# PTB extinction-timing simulations (response to reviewers)
+# PTB extinction-timing simulations 
 
 **Question.** Can stage-level uncertainty in fossil ages make inferred extinction rates rise before the true onset of a mass extinction, or stay high after it has ended? In the empirical synapsid RJMCMC run, elevated extinction starts about 3 Myr before 251.90 Ma and continues into the Early Triassic.
 
