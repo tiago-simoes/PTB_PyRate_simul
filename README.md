@@ -87,6 +87,6 @@ The threshold (`--factor`) and the windows (`--ref_win`, `--peak_win`) are arbit
 
 ## 4. Notes
 
--   Check ESS with `2.Scripts/mcmc_diagnostics/`.
+-   ESS can be checked with `2.Scripts/mcmc_diagnostics/`.
 -   Occurrences near the edges of the time span can be assigned ranges that extend past 280 or 230 Ma, just as in the real data. Lineages alive at 230 Ma are truncated there, so the RJMCMC may show edge effects near 230 Ma. The metrics only use 278–232 Ma, and the windows of interest are far from both edges.
--   Preservation is constant in the simulations, while the empirical data have stage-specific preservation. PyRate still estimates stage-specific rates (`-qShift`) and among-lineage heterogeneity (`-mG`), exactly as in the empirical analysis.
+-   Preservation is constant in the simulations, while the empirical data have stage-specific preservation. PyRate scripts will still estimate stage-specific rates (`-qShift`) and among-lineage heterogeneity (`-mG`) to replicate conditions of the empirical analysis.
