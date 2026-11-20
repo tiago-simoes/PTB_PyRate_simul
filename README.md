@@ -1,6 +1,6 @@
 # PTB extinction-timing simulations 
 
-**Question.** Can stage-level uncertainty in fossil ages make inferred extinction rates rise before the true onset of a mass extinction, or stay high after it has ended? In the empirical synapsid RJMCMC run, elevated extinction starts about 3 Myr before 251.90 Ma and continues into the Early Triassic.
+**Objective.** test whether stage-level uncertainty in fossil ages make inferred extinction rates rise before the true onset of a mass extinction, or stay high after it has ended. 
 
 **Design.** We simulate synapsid-like data sets with a fixed birth–death history in which extinction is high only in 251.9–250.9 Ma (the onset of the Siberian Traps). Simulated fossils get age ranges drawn from the empirical synapsid age-range distribution, which is at stage/sub-stage level. Each data set is analysed with PyRate twice, with identical settings:
 
