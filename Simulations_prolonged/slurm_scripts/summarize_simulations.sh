@@ -45,3 +45,8 @@ for T in exact stageunc; do
   python scripts/combine_rtt_plots.py --root outputs/synapsida --treatment $T \
     --truth input_data/synapsida/true_rates_synapsida.csv --outdir results || echo "combine_rtt_plots failed for $T"
 done
+
+# 4) narrow vs prolonged comparison table and figure (needs results/onset_exact, results/onset_stageunc
+#    and results/narrow_same_metrics; on 18 Nov 2026 these were produced by running step 1 separately per
+#    treatment, with --plot 0, and step 1b with --empirical)
+python scripts/compare_narrow_prolonged.py

@@ -1,0 +1,2 @@
+clade,treatment,n_datasets,lead_median,lead_postmean,mean_P_lead_ge3,lag_median,lag_postmean,mean_P_lag_ge3,precursor_mu,peak_mu,tail_mu,ref_mu,onset_age_postmean,end_age_postmean,mu_254.90-251.90,mu_251.90-250.90,mu_250.90-247.90
+synapsida,exact,10,0.075,0.125,0.007,0.05,0.375,0.092,0.102,0.245,0.119,0.092,256.025,249.525,0.258,0.249,0.151

@@ -26,6 +26,7 @@ import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+plt.rcParams["svg.fonttype"] = "none"   # SVG text stays editable text
 from matplotlib.ticker import FixedLocator, MultipleLocator, FormatStrFormatter
 
 VEC = re.compile(r"^\s*([A-Za-z_]+)\s*=\s*c\((.*)\)\s*$")
@@ -68,6 +69,14 @@ def main():
     p.add_argument("--treatment", default="exact")
     p.add_argument("--truth", default="input_data/synapsida/true_rates_synapsida.csv")
     p.add_argument("--outdir", default="results")
+    p.add_argument("--prefix", default="", help="prefix for output file names, e.g. narrow_ or prolonged_")
+    p.add_argument("--formats", nargs="+", default=["pdf", "png"], help="output formats (pdf png svg)")
+    p.add_argument("--title", type=int, default=1, help="0: no figure title (caption goes in the figure legend)")
+    p.add_argument("--name", default="", help="output base name (overrides <prefix>combined_RTT_<treatment>)")
+    p.add_argument("--width_mm", type=float, default=0,
+                   help=">0: journal style (Nature): figure this wide, Arial, small fonts, bold a-f panel labels")
+    p.add_argument("--panel_label_size", type=float, default=12)
+    p.add_argument("--png_dpi", type=float, default=110)
     p.add_argument("--xlim", type=float, nargs=2, default=[260.0, 240.0], help="time axis (old, young) in Ma")
     p.add_argument("--minor_tick", type=float, default=1.0, help="Myr between minor ticks")
     p.add_argument("--label_every", type=float, default=4.0, help="Myr between labelled ticks")
@@ -76,6 +85,22 @@ def main():
     p.add_argument("--true_end", type=float, default=250.90)
     a = p.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
+    nature = a.width_mm > 0
+    if nature:
+        # Arial everywhere. Liberation Sans has Arial's exact metrics and is used only if Arial is not
+        # installed; SVG text is written with font-family Arial (see below), so it renders in Arial.
+        plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans"],
+                             "font.size": 6, "axes.labelsize": 6.5, "xtick.labelsize": 5.5, "ytick.labelsize": 5.5,
+                             "axes.linewidth": 0.5, "xtick.major.width": 0.5, "ytick.major.width": 0.5,
+                             "xtick.minor.width": 0.4, "ytick.major.size": 2.5, "xtick.major.pad": 1.5,
+                             "ytick.major.pad": 1.5, "axes.labelpad": 2, "legend.handlelength": 1.6,
+                             "mathtext.fontset": "custom", "mathtext.rm": "Arial", "pdf.fonttype": 42})
+        W = a.width_mm / 25.4
+        Z = dict(fig=(W, W * 1.22), lw_sim=0.45, lw_mean=1.2, lw_true=0.8, lw_ref=0.5, ms=1.0, bar=0.42,
+                 leg=5, tick_maj=2.5, tick_min=1.5, sim_ncol=5, rect=(0, 0.105, 1, 1))
+    else:
+        Z = dict(fig=(11, 13), lw_sim=0.8, lw_mean=2.4, lw_true=1.6, lw_ref=0.8, ms=2.2, bar=0.42,
+                 leg=8, tick_maj=6, tick_min=3, sim_ncol=None, rect=(0, 0.035, 1, 0.965 if a.title else 1))
 
     files = sorted(glob.glob(os.path.join(a.root, a.treatment, "sim*", "pyrate_mcmc_logs", "RTT_plots.r")))
     if not files:
@@ -125,16 +150,16 @@ def main():
         ax.fill_between(grid, np.nanmean(R["minHPD"], 0), np.nanmean(R["maxHPD"], 0), color=col, alpha=0.18, lw=0,
                         label="mean 95% HPD across data sets")
         for i in range(len(sims)):
-            ax.plot(grid, R["rate"][i], color=cols[i % 10], lw=0.8, alpha=0.8)
-        ax.plot(grid, np.nanmean(R["rate"], 0), color=col, lw=2.4, label="mean of posterior means")
-        ax.step(t_age, truth[blk], where="post", color="orange", ls="--", lw=1.6, label="true rate")
+            ax.plot(grid, R["rate"][i], color=cols[i % 10], lw=Z["lw_sim"], alpha=0.8)
+        ax.plot(grid, np.nanmean(R["rate"], 0), color=col, lw=Z["lw_mean"], label="mean of posterior means")
+        ax.step(t_age, truth[blk], where="post", color="orange", ls="--", lw=Z["lw_true"], label="true rate")
         vals = np.r_[np.nanmean(R["maxHPD"], 0)[keep], np.nanmean(R["minHPD"], 0)[keep],
                      R["rate"][:, keep].ravel(), truth[blk][(t_age <= xl[0]) & (t_age >= xl[1])]]
         vals = vals[np.isfinite(vals)]
         if blk == "net":
             pad = 0.05 * (vals.max() - vals.min())
             ax.set_ylim(vals.min() - pad, vals.max() + pad)
-            ax.axhline(0, color="k", ls=":", lw=0.8)
+            ax.axhline(0, color="k", ls=":", lw=Z["lw_ref"])
         else:
             ax.set_ylim(0, vals.max() * 1.05)
         ax.set_ylabel(ylab)
@@ -143,21 +168,21 @@ def main():
         col = info[blk][1]
         m = S[blk].mean(0)
         keep = (smid <= xl[0]) & (smid >= xl[1])
-        ax.bar(smid, m, width=0.42, color=col, alpha=0.75, label="mean across data sets")
+        ax.bar(smid, m, width=Z["bar"], color=col, alpha=0.75, label="mean across data sets")
         for i in range(len(sims)):
-            ax.plot(smid, S[blk][i], ls="none", marker="o", ms=2.2, color=cols[i % 10], alpha=0.7)
-        ax.axhline(bf2, ls="--", color="k", lw=0.8)
-        ax.axhline(bf6, ls="--", color="k", lw=0.8)
+            ax.plot(smid, S[blk][i], ls="none", marker="o", ms=Z["ms"], mew=0, color=cols[i % 10], alpha=0.7)
+        ax.axhline(bf2, ls="--", color="k", lw=Z["lw_ref"])
+        ax.axhline(bf6, ls="--", color="k", lw=Z["lw_ref"])
         top = max(S[blk][:, keep].max() if keep.any() else 0, bf6) * 1.1
         ax.set_ylim(0, top)
-        ax.set_ylabel("Frequency of %s-rate shifts" % blk)
+        ax.set_ylabel(("%s-rate shift frequency" % blk.capitalize()) if nature else ("Frequency of %s-rate shifts" % blk))
 
     xl = (max(a.xlim), min(a.xlim))
     k0 = np.ceil((xl[1] - a.label_anchor) / a.label_every)
     k1 = np.floor((xl[0] - a.label_anchor) / a.label_every)
     major = a.label_anchor + a.label_every * np.arange(k0, k1 + 1)
 
-    fig, axes = plt.subplots(3, 2, figsize=(11, 13))
+    fig, axes = plt.subplots(3, 2, figsize=Z["fig"])
     rate_panel(axes[0, 0], "speciation", xl); shift_panel(axes[0, 1], "speciation", xl)
     rate_panel(axes[1, 0], "extinction", xl); shift_panel(axes[1, 1], "extinction", xl)
     rate_panel(axes[2, 0], "net", xl); rate_panel(axes[2, 1], "longevity", xl)
@@ -166,22 +191,55 @@ def main():
         ax.xaxis.set_major_locator(FixedLocator(major))
         ax.xaxis.set_major_formatter(FormatStrFormatter("%g"))
         ax.xaxis.set_minor_locator(MultipleLocator(a.minor_tick))
-        ax.tick_params(axis="x", which="major", length=6)
-        ax.tick_params(axis="x", which="minor", length=3)
+        ax.tick_params(axis="x", which="major", length=Z["tick_maj"])
+        ax.tick_params(axis="x", which="minor", length=Z["tick_min"])
         ax.axvspan(a.true_onset, a.true_end, color="orange", alpha=0.15, lw=0)
         ax.set_xlabel("Age (Ma)")
-    axes[1, 0].legend(fontsize=8, loc="upper left")
-    axes[1, 1].legend(fontsize=8, loc="upper left")
-    hs = [plt.Line2D([], [], color=cols[i % 10], lw=1.2) for i in range(len(sims))]
-    fig.legend(hs, sims, fontsize=8, ncol=len(sims), loc="lower center", frameon=False,
-               title="posterior mean, per data set", title_fontsize=8)
-    fig.suptitle("%d simulated data sets, %s\nshaded orange: true extinction peak 251.90-250.90 Ma; "
-                 "dashed lines in shift panels: BF = 2 and 6 thresholds" % (len(sims), label_t), fontsize=10)
-    fig.tight_layout(rect=(0, 0.035, 1, 0.965))
-    fig.savefig(os.path.join(a.outdir, "combined_RTT_%s.pdf" % a.treatment))
-    fig.savefig(os.path.join(a.outdir, "combined_RTT_%s.png" % a.treatment), dpi=110)
+    if not nature:
+        axes[1, 0].legend(fontsize=Z["leg"], loc="upper left")
+        axes[1, 1].legend(fontsize=Z["leg"], loc="upper left")
+    else:
+        # shared key below the panels (keeps all data visible); line/bar colour follows each panel
+        from matplotlib.patches import Patch
+        key = [Patch(facecolor="0.6", alpha=0.35, lw=0), plt.Line2D([], [], color="0.35", lw=Z["lw_mean"]),
+               plt.Line2D([], [], color="orange", ls="--", lw=Z["lw_true"]), Patch(facecolor="0.45", alpha=0.75, lw=0),
+               plt.Line2D([], [], color="k", ls="--", lw=Z["lw_ref"])]
+        fig.legend(key, ["mean 95% HPD across data sets", "mean of posterior means", "true rate",
+                         "mean shift frequency across data sets", "BF = 2 and 6"],
+                   fontsize=Z["leg"], ncol=3, loc="lower center", bbox_to_anchor=(0.5, 0.058), frameon=False,
+                   columnspacing=1.2)
+    hs = [plt.Line2D([], [], color=cols[i % 10], lw=1.2 if not nature else 0.8) for i in range(len(sims))]
+    fig.legend(hs, sims, fontsize=Z["leg"], ncol=Z["sim_ncol"] or len(sims), loc="lower center", frameon=False,
+               title="posterior mean, per data set", title_fontsize=Z["leg"],
+               columnspacing=1.2 if nature else 2.0)
+    if a.title:
+        fig.suptitle("%d simulated data sets, %s\nshaded orange: true extinction peak 251.90-250.90 Ma; "
+                     "dashed lines in shift panels: BF = 2 and 6 thresholds" % (len(sims), label_t), fontsize=10)
+    fig.tight_layout(rect=Z["rect"], h_pad=0.8 if nature else None, w_pad=1.2 if nature else None)
+    if nature:
+        # bold lower-case panel labels above the top-left corner of each panel, aligned with the left edge of
+        # the y-axis label; added as axes text so that tight_layout makes room for them (two passes to align)
+        labs = []
+        for lab, ax in zip("abcdef", axes.ravel()):
+            labs.append(ax.text(0, 1.0, lab, transform=ax.transAxes, fontsize=a.panel_label_size,
+                                fontweight="bold", ha="left", va="bottom"))
+        for _ in range(3):
+            r = fig.canvas.get_renderer()
+            for t, ax in zip(labs, axes.ravel()):
+                x0 = min(e.get_window_extent(r).x0 for e in [ax.yaxis.label] + ax.get_yticklabels())
+                bb = ax.get_window_extent(r)
+                t.set_x((x0 - bb.x0) / bb.width)
+                t.set_y(1.0 + 2.0 / bb.height * (fig.dpi / 72.0))
+            fig.tight_layout(rect=Z["rect"], h_pad=0.6, w_pad=1.2)
+    base = os.path.join(a.outdir, a.name or "%scombined_RTT_%s" % (a.prefix, a.treatment))
+    for ext in a.formats:
+        fig.savefig("%s.%s" % (base, ext), dpi=a.png_dpi if ext == "png" else None)
+        if ext == "svg" and nature:
+            # declare Arial as the SVG font (metrics identical to Liberation Sans, if that was the fallback)
+            t = open("%s.svg" % base).read().replace("Liberation Sans", "Arial")
+            open("%s.svg" % base, "w").write(t)
     plt.close(fig)
-    print("written:", os.path.join(a.outdir, "combined_RTT_%s.pdf/.png" % a.treatment))
+    print("written:", base + "." + "/.".join(a.formats))
 
 
 if __name__ == "__main__":

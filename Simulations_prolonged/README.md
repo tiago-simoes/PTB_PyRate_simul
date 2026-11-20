@@ -75,3 +75,68 @@ Fixed-window values differ slightly from the narrow run's precursor/peak/tail (e
 
 `scripts/combine_rtt_plots.py` defaults to the prolonged event (shading 255.90–249.90, axis 262–240 Ma) and
 now runs as the last step of `summarize_simulations.sh`, after `-plotRJ`.
+
+## 4. Results (18 Nov 2026)
+
+All files are in `results/`, in the same layout as `../Simulations_narrow/results/`:
+
+* `combined_RTT_exact.pdf/.png`, `combined_RTT_stageunc.pdf/.png`: speciation, extinction, net
+  diversification and longevity through time, plus shift frequencies (from each data set's `RTT_plots.r`).
+  Publication versions without the title (captions go in the figure legend), as PNG and editable-text SVG:
+  `prolonged_combined_RTT_exact/stageunc.png/.svg` here and `narrow_combined_RTT_exact/stageunc.png/.svg` in
+  `../Simulations_narrow/results/` (`combine_rtt_plots.py --prefix <scenario>_ --formats png svg --title 0`).
+* `onset_exact/`, `onset_stageunc/`: `summarize_onset.py` tables per treatment (prolonged truth,
+  10% burn-in, replicates pooled; `combined_*` logs skipped).
+* `narrow_same_metrics/`: the narrow runs plus the empirical synapsid log (model 2 combined), re-scored
+  with this same script.
+* `comparison_narrow_vs_prolonged.csv`, `comparison_windows_per_dataset.csv`,
+  `comparison_extinction_narrow_vs_prolonged.pdf/.png/.svg`: made by `scripts/compare_narrow_prolonged.py`.
+
+**Exact-age RTT files were reconstructed.** The cluster ran `-plotRJ` only for the `stageunc` folders.
+The `*_mcmc.log` files are git-ignored, and `-plotRJ` reads them for the plotting time range only. So the
+exact-age `RTT_plots.r` files were rebuilt from the synced `*_sp_rates.log`/`*_ex_rates.log` with current
+PyRate (`-plotRJ -b 0.1 -tag _sim -grid_plot 0.5`). The range was set to root = oldest occurrence + 0.213 Myr
+and death = youngest occurrence − 0.112 Myr (the median offsets in the 10 narrow exact runs). Run with the
+true range on a narrow exact run, this reproduces the original `RTT_plots.r` exactly. With the
+approximated range, the rate curves were unchanged, and shift frequencies differed by ≤ 0.02 per 0.5-Myr bin.
+Each reconstructed file says so in its header. The timing tables are not affected: they are read from the
+raw rate logs.
+
+Medians across the 10 data sets (range in brackets). Window means are of the posterior-mean extinction rate.
+
+| | narrow exact | prolonged exact | narrow stageunc | prolonged stageunc | empirical |
+|---|---|---|---|---|---|
+| true event | 251.90–250.90 | 255.90–249.90 | 251.90–250.90 | 255.90–249.90 | – |
+| onset of elevated block, posterior-mean curve (Ma) | 252.43 (252.3–254.5) | 256.03 (255.75–256.8) | 254.80 (254.45–255.5) | 255.08 (254.7–255.45) | 254.85 |
+| end of elevated block, posterior-mean curve (Ma) | 250.60 | 249.53 | 247.95 (unreliable) | 250.43 | 250.65 |
+| μ 270–260 (background; truth 0.10) | 0.094 | 0.092 | 0.061 | 0.064 | 0.197 |
+| μ 258.90–255.90 (truth 0.10 / 0.10) | 0.094 | 0.104 | 0.054 | 0.062 | 0.241 |
+| μ 255.90–251.90 (truth 0.10 / 0.28) | 0.154 | 0.250 | 0.190 | 0.224 | 0.403 |
+| μ 251.90–250.90 (truth 1.20 / 0.28) | 0.826 | 0.249 | 0.314 | 0.225 | 0.434 |
+| μ 250.90–249.90 (truth 0.10 / 0.28) | 0.150 | 0.211 | 0.179 | 0.100 | 0.289 |
+| μ 249.90–246.90 (truth 0.10 / 0.10) | 0.090 | 0.118 | 0.099 | 0.082 | 0.278 |
+
+Findings:
+
+* **Exact ages:** the prolonged event is recovered well. Onset 256.0 vs 255.9 true; end 249.5 vs 249.9.
+  The plateau is 0.25 vs 0.28 true. The two scenarios are clearly distinct.
+* **Stage-level age uncertainty makes the two scenarios almost indistinguishable.** Both show a rise starting
+  ~255 Ma, a broad maximum around 254–252 Ma and a return to near background by ~250.5 Ma.
+  * The narrow pulse is smeared ~3 Myr earlier, as found before.
+  * The prolonged event is recovered with its onset roughly in place (255.1 vs 255.9). Its younger part is
+    lost: μ in 250.90–249.90 is 0.10 (truth 0.28), and rates are back at background before 250 Ma.
+  * The difference that remains is shape. Narrow has a peak at 251.9–250.9 (0.31 vs 0.19 before it).
+    Prolonged is flat across 255.9–250.9 (0.22 vs 0.22).
+* **Empirical vs simulated shape:** the empirical curve rises at 254.85 Ma and has a near-flat plateau
+  (0.40 in 255.9–251.9, 0.43 in 251.9–250.9). The plateau is closer to the flat prolonged/stageunc profile
+  than to the peaked narrow/stageunc profile, although the empirical curve has a modest maximum at
+  ~252 Ma. Empirical rates are about twice the simulated values throughout, because background μ is 0.20.
+* **Triassic tail:** neither scenario with stage-level ages produces elevated extinction after 249.9 Ma
+  (0.08–0.10, below the true 0.10). The empirical value is 0.28, 1.4× its own background. The empirical
+  Early Triassic tail is not an age-uncertainty artifact of either scenario.
+* **Same side effects as narrow under age uncertainty:**
+  * background μ is underestimated (0.06);
+  * a spurious speciation spike appears at ~259.5 Ma (base of the Wuchiapingian);
+  * extinction-rate shifts cluster in 254.9–253.9 Ma (0.59 shifts per sample; near the 254.14 stage boundary)
+    and 251.9–250.9 Ma (0.47). With exact ages they sit at the true edges instead: 256.9–255.9 (0.53)
+    and 250.9–249.9 (0.40).
